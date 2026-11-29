@@ -50,7 +50,7 @@ La configuración de [`netlify.toml`](./netlify.toml) define el comando de build
 
 ### GitHub Pages
 
-El proyecto conserva la ruta base necesaria para `https://elgran-as.github.io/q_comemos_pedidos/`. El workflow de [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) publica el sitio al subir cambios a la rama principal.
+El proyecto conserva la ruta base necesaria para `https://elgran-as.github.io/q_comemos_pedidos/`. En el repositorio, agregá `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` y `VITE_FIREBASE_APP_ID` en **Settings → Secrets and variables → Actions**. El workflow acepta esos valores como secretos o variables, valida que estén definidos y los usa solo durante el build. También agregá `elgran-as.github.io` a los dominios autorizados de Firebase Authentication. El workflow de [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) publica el sitio al subir cambios a la rama principal.
 
 ## Verificaciones
 
