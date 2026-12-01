@@ -1,6 +1,35 @@
+
 import { useEffect, useState } from "react";
 import { firebaseConfigured, getFirebaseServices } from "../firebase";
 import { AuthContext } from "./auth-context";
+
+const ensureCustomerProfile = async (user, db, firestoreSdk) => {
+  const customerRef = firestoreSdk.doc(db, "customers", user.uid);
+  const customerSnapshot = await firestoreSdk.getDoc(customerRef);
+
+  if (customerSnapshot.exists()) {
+    return customerSnapshot.data();
+  }
+
+  const customerNumber = String(
+    Math.floor(10000000 + Math.random() * 90000000),
+  );
+
+  const customerProfile = {
+    uid: user.uid,
+    customerNumber,
+    name: user.displayName || "",
+    email: user.email || "",
+    phone: "",
+    addresses: [],
+    createdAt: firestoreSdk.serverTimestamp(),
+    updatedAt: firestoreSdk.serverTimestamp(),
+  };
+
+  await firestoreSdk.setDoc(customerRef, customerProfile);
+
+  return customerProfile;
+};
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -35,12 +64,19 @@ export const AuthProvider = ({ children }) => {
           unsubscribeAdmin = firestoreSdk.onSnapshot(
             firestoreSdk.doc(db, "admins", currentUser.uid),
             (adminDocument) => {
-              setIsAdmin(currentUser.emailVerified && adminDocument.exists());
+              setIsAdmin(
+                Boolean(currentUser.emailVerified && adminDocument.exists()),
+              );
               setLoading(false);
             },
             (error) => {
-              console.error("No se pudo verificar el acceso de administrador.", error);
-              setAuthError("No pudimos verificar tus permisos. Probá de nuevo más tarde.");
+              console.error(
+                "No se pudo verificar el acceso de administrador.",
+                error,
+              );
+              setAuthError(
+                "No pudimos verificar tus permisos. Probá de nuevo más tarde.",
+              );
               setIsAdmin(false);
               setLoading(false);
             },
@@ -62,26 +98,52 @@ export const AuthProvider = ({ children }) => {
 
   const signIn = async (email, password) => {
     setAuthError("");
-    const { auth, authSdk } = await getFirebaseServices();
-    return authSdk.signInWithEmailAndPassword(auth, email, password);
+
+    const { auth, authSdk, db, firestoreSdk } = await getFirebaseServices();
+
+    const credential = await authSdk.signInWithEmailAndPassword(
+      auth,
+      email,
+      password,
+    );
+
+    await ensureCustomerProfile(credential.user, db, firestoreSdk);
+
+    return credential;
   };
 
   const signInWithGoogle = async () => {
     setAuthError("");
-    const { auth, authSdk } = await getFirebaseServices();
-    return authSdk.signInWithPopup(auth, new authSdk.GoogleAuthProvider());
+
+    const { auth, authSdk, db, firestoreSdk } = await getFirebaseServices();
+
+    const credential = await authSdk.signInWithPopup(
+      auth,
+      new authSdk.GoogleAuthProvider(),
+    );
+
+    await ensureCustomerProfile(credential.user, db, firestoreSdk);
+
+    return credential;
   };
 
   const register = async (email, password) => {
     setAuthError("");
-    const { auth, authSdk } = await getFirebaseServices();
+
+    const { auth, authSdk, db, firestoreSdk } = await getFirebaseServices();
+
     const credential = await authSdk.createUserWithEmailAndPassword(
       auth,
       email,
       password,
     );
+
+    await ensureCustomerProfile(credential.user, db, firestoreSdk);
+
     await authSdk.sendEmailVerification(credential.user);
     await authSdk.signOut(auth);
+
+    return credential;
   };
 
   const signOut = async () => {

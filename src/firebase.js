@@ -1,11 +1,15 @@
+
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyCCaGDxcZxpEsp-12c5h7jsOwZ6tFkyPU0",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "q-comemos-pedidos.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "q-comemos-pedidos",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "q-comemos-pedidos.firebasestorage.app",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "958625788436",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:958625788436:web:3f082129e5b5a11b552d01",
+  measurementId: "G-WVJ59HZW42",
 };
 
-export const firebaseConfigured = Object.values(firebaseConfig).every(Boolean);
+export const firebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId && firebaseConfig.appId);
 
 let servicesPromise;
 let cartServicesPromise;

@@ -1778,3 +1778,136 @@ button {
     grid-column: auto;
   }
 }
+
+/* ========================================
+   MI CUENTA
+   Estilos aislados para no modificar
+   el diseño original de Q' Comemos
+======================================== */
+
+.account-page {
+  width: 100%;
+  max-width: 560px;
+  margin: 48px auto;
+  padding: 0 16px;
+}
+
+.account-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: 0 8px 30px rgba(36, 35, 31, 0.06);
+}
+
+.account-card h1 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-family: "Manrope", sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.account-card > p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.account-card form {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.account-card label {
+  display: grid;
+  gap: 7px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.account-card input,
+.account-card textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.account-card form button {
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--orange);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.account-card form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.account-switch {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.account-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--orange-dark);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.account-error {
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff0ee;
+  color: #b4232b;
+}
+
+.account-message {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.customer-number {
+  margin: 20px 0;
+  padding: 18px;
+  border-radius: 12px;
+  background: var(--coral-soft);
+}
+
+.customer-number strong {
+  display: block;
+  margin-top: 6px;
+  color: var(--orange-dark);
+  font-size: 25px;
+  letter-spacing: 2px;
+}
+
+.account-email {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .account-page {
+    margin: 28px auto;
+  }
+
+  .account-card {
+    padding: 22px;
+  }
+
+  .customer-number strong {
+    font-size: 21px;
+  }
+}

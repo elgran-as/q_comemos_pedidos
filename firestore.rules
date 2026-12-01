@@ -1,7 +1,9 @@
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
     function isAdmin() {
       return request.auth != null
         && request.auth.token.email_verified == true
@@ -40,8 +42,46 @@ service cloud.firestore {
         && data.destacada is bool;
     }
 
+    function ownsCustomer(customerId) {
+      return request.auth != null
+        && request.auth.uid == customerId;
+    }
+
+    function validCustomer(data) {
+      return data.keys().hasAll([
+          'uid',
+          'customerNumber',
+          'name',
+          'email',
+          'phone',
+          'addresses',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'customerNumber',
+          'name',
+          'email',
+          'phone',
+          'addresses',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.customerNumber is string
+        && data.name is string
+        && data.email is string
+        && data.phone is string
+        && data.addresses is list
+        && data.addresses.size() <= 10
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     match /admins/{userId} {
-      allow get: if request.auth != null && request.auth.uid == userId;
+      allow get: if request.auth != null
+        && request.auth.uid == userId;
       allow list, create, update, delete: if false;
     }
 
@@ -49,6 +89,34 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if isAdmin() && validProduct(request.resource.data);
       allow delete: if isAdmin();
+    }
+
+    match /customers/{customerId} {
+      allow get: if ownsCustomer(customerId);
+      allow list: if isAdmin();
+
+      allow create: if ownsCustomer(customerId)
+        && validCustomer(request.resource.data)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if ownsCustomer(customerId)
+        && validCustomer(request.resource.data)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.customerNumber == resource.data.customerNumber
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name',
+          'phone',
+          'addresses',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
     }
 
     match /carts/{userId} {
@@ -59,6 +127,7 @@ service cloud.firestore {
       }
 
       allow read, delete: if ownsAnonymousCart();
+
       allow create, update: if ownsAnonymousCart()
         && request.resource.data.keys().hasAll(['items', 'updatedAt'])
         && request.resource.data.keys().hasOnly(['items', 'updatedAt'])
