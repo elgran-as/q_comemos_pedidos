@@ -1,4 +1,5 @@
 import Item from "./Item";
+import { Col, Row } from "react-bootstrap";
 
 const ItemList = ({ productos }) => {
   if (productos.length === 0) {
@@ -12,16 +13,13 @@ const ItemList = ({ productos }) => {
   }
 
   return (
-    <div className="products-grid">
-
+    <Row xs={1} sm={2} lg={3} className="g-3 products-grid">
       {productos.map((producto) => (
-        <Item
-          key={producto.id}
-          producto={producto}
-        />
+        <Col key={producto.id}>
+          <Item producto={producto} />
+        </Col>
       ))}
-
-    </div>
+    </Row>
   );
 };
 

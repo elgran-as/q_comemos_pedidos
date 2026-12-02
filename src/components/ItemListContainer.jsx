@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ItemList from "./ItemList";
+import LoadingState from "./LoadingState";
 import useProductos from "../hooks/useProductos";
 
 const PAGE_SIZE = 8;
@@ -22,7 +23,7 @@ const ItemListContainer = ({ categoria = "Todos", busqueda = "" }) => {
   );
 
   if (cargando) {
-    return <p className="catalog-feedback" role="status">Cargando el menú...</p>;
+    return <LoadingState>Cargando el menú...</LoadingState>;
   }
 
   if (error) {

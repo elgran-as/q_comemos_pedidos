@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { FiPlus } from "react-icons/fi";
 import { useCart } from "../context/useCart";
 
 const Item = ({ producto }) => {
@@ -35,7 +36,7 @@ const Item = ({ producto }) => {
             Ver más
           </Link>
           <button className="btn add-card-button" onClick={() => addToCart(producto, 1)} aria-label={`Agregar ${producto.nombre} al pedido`}>
-            <span aria-hidden="true">+</span> Al pedido
+            <FiPlus aria-hidden="true" /> Al pedido
           </button>
         </div>
       </div>

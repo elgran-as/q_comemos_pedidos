@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import { useCart } from "../context/useCart";
+import LoadingState from "../components/LoadingState";
 
 const Carrito = () => {
   const {
@@ -20,7 +22,7 @@ const Carrito = () => {
   const total = subtotal + envio;
 
   if (cartLoading) {
-    return <p className="catalog-feedback" role="status">Recuperando tu carrito...</p>;
+    return <LoadingState>Recuperando tu carrito...</LoadingState>;
   }
 
   const handleCheckout = (event) => {
@@ -79,18 +81,18 @@ const Carrito = () => {
                 <h2>{producto.nombre}</h2>
                 <strong>${producto.precio.toLocaleString("es-AR")}</strong>
                 <div className="cart-quantity">
-                  <button type="button" onClick={() => updateQuantity(producto.id, producto.quantity - 1)} aria-label={`Restar ${producto.nombre}`}>−</button>
+                  <button type="button" onClick={() => updateQuantity(producto.id, producto.quantity - 1)} aria-label={`Restar ${producto.nombre}`}><FiMinus aria-hidden="true" /></button>
                   <span>{producto.quantity}</span>
-                  <button type="button" onClick={() => updateQuantity(producto.id, producto.quantity + 1)} aria-label={`Sumar ${producto.nombre}`}>+</button>
+                  <button type="button" onClick={() => updateQuantity(producto.id, producto.quantity + 1)} aria-label={`Sumar ${producto.nombre}`}><FiPlus aria-hidden="true" /></button>
                 </div>
               </div>
               <div className="cart-item-end">
                 <strong>${(producto.precio * producto.quantity).toLocaleString("es-AR")}</strong>
-                <button className="remove-button" onClick={() => removeFromCart(producto.id)}>Quitar</button>
+                <button className="remove-button" type="button" onClick={() => removeFromCart(producto.id)} aria-label={`Quitar ${producto.nombre} del pedido`}><FiTrash2 aria-hidden="true" /> Quitar</button>
               </div>
             </article>
           ))}
-          <button className="clear-button" onClick={clearCart}>Vaciar pedido</button>
+          <button className="clear-button" type="button" onClick={clearCart}><FiTrash2 aria-hidden="true" /> Vaciar pedido</button>
         </div>
         <aside className="cart-summary">
           <h2>Resumen</h2>

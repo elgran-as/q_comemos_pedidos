@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import ItemList from "../components/ItemList";
+import LoadingState from "../components/LoadingState";
 import useProductos from "../hooks/useProductos";
 
 const Home = () => {
@@ -43,7 +44,7 @@ const Home = () => {
           <Link to="/productos" className="text-link">Ver toda la carta <span aria-hidden="true">→</span></Link>
         </div>
         {cargando ? (
-          <p className="catalog-feedback" role="status">Cargando el menú...</p>
+          <LoadingState>Cargando el menú...</LoadingState>
         ) : error ? (
           <p className="catalog-feedback catalog-error" role="alert">{error}</p>
         ) : (

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { FiSearch } from "react-icons/fi";
 import ItemListContainer from "../components/ItemListContainer";
 
 const Productos = () => {
@@ -35,7 +36,7 @@ const Productos = () => {
         </div>
         <label className="search-field">
           <span className="visually-hidden">Buscar en el menú</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16 16 4 4" /></svg>
+          <FiSearch aria-hidden="true" />
           <input value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="¿Qué tenés ganas de comer?" />
         </label>
       </div>

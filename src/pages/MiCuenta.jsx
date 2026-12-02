@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/useAuth";
+import LoadingState from "../components/LoadingState";
 import { getFirebaseServices } from "../firebase";
 
 const MiCuentaPerfil = ({ user, signOut }) => {
@@ -82,7 +83,7 @@ const MiCuentaPerfil = ({ user, signOut }) => {
   };
 
   if (profileLoading) {
-    return <p className="catalog-feedback">Cargando tus datos...</p>;
+    return <LoadingState>Cargando tus datos...</LoadingState>;
   }
 
   return (
@@ -186,7 +187,7 @@ const MiCuenta = () => {
   };
 
   if (loading) {
-    return <p className="catalog-feedback">Cargando cuenta...</p>;
+    return <LoadingState>Cargando cuenta...</LoadingState>;
   }
 
   if (!user) {

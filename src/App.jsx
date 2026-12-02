@@ -10,6 +10,7 @@ import {
 import { Helmet } from "react-helmet-async";
 
 import Layout from "./components/Layout";
+import LoadingState from "./components/LoadingState";
 
 import Home from "./pages/Home";
 import Productos from "./pages/Productos";
@@ -73,11 +74,7 @@ const App = () => {
             path="/admin"
             element={
               <Suspense
-                fallback={
-                  <p className="catalog-feedback" role="status">
-                    Cargando el panel...
-                  </p>
-                }
+                fallback={<LoadingState>Cargando el panel...</LoadingState>}
               >
                 <AdminPage />
               </Suspense>

@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
-import { Col, Container, Row } from "react-bootstrap";
+import { FiEdit2, FiPlus, FiTrash2 } from "react-icons/fi";
+import { Button, Col, Container, Modal, Row } from "react-bootstrap";
 import { toast } from "react-toastify";
 import { firebaseConfigured, getFirebaseServices } from "../firebase";
 import { useAuth } from "../context/useAuth";
+import LoadingState from "../components/LoadingState";
 import useProductos from "../hooks/useProductos";
 
 const CATEGORIAS = [
@@ -100,7 +102,7 @@ const AdminPage = () => {
   }
 
   if (loading) {
-    return <p className="catalog-feedback" role="status">Verificando acceso...</p>;
+    return <LoadingState>Verificando acceso...</LoadingState>;
   }
 
   if (user && isAdmin) {
@@ -199,6 +201,7 @@ const AdminDashboard = ({ user, signOut }) => {
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState("");
+  const [productoAEliminar, setProductoAEliminar] = useState(null);
   const [seeding, setSeeding] = useState(false);
 
   const updateField = (event) => {
@@ -283,11 +286,9 @@ const AdminDashboard = ({ user, signOut }) => {
     }
   };
 
-  const deleteProduct = async (producto) => {
-    if (!window.confirm(`¿Querés eliminar "${producto.nombre}"? Esta acción no se puede deshacer.`)) {
-      return;
-    }
-
+  const deleteProduct = async () => {
+    if (!productoAEliminar) return;
+    const producto = productoAEliminar;
     setDeletingId(producto.id);
     setNotice("");
     try {
@@ -303,6 +304,7 @@ const AdminDashboard = ({ user, signOut }) => {
       setFormError(errorEliminar.message || "No se pudo eliminar el producto.");
     } finally {
       setDeletingId("");
+      setProductoAEliminar(null);
     }
   };
 
@@ -414,7 +416,7 @@ const AdminDashboard = ({ user, signOut }) => {
             {notice && <p className="form-feedback" role="status">{notice}</p>}
             <div className="admin-form-actions">
               <button className="btn" type="submit" disabled={saving}>
-                {saving ? "Guardando..." : productoEditado ? "Guardar cambios" : "Agregar producto"}
+                {saving ? "Guardando..." : productoEditado ? "Guardar cambios" : <><FiPlus aria-hidden="true" /> Agregar producto</>}
               </button>
               {productoEditado && (
                 <button className="text-button" type="button" onClick={resetForm}>
@@ -433,7 +435,7 @@ const AdminDashboard = ({ user, signOut }) => {
         <Col xs={12} lg={7}>
           <div className="admin-card admin-product-list">
             <h2>Catálogo ({productos.length})</h2>
-            {cargando && <p role="status">Cargando productos...</p>}
+            {cargando && <LoadingState>Cargando productos...</LoadingState>}
             {error && <p className="form-feedback form-error" role="alert">{error}</p>}
             {!cargando && !error && productos.length === 0 && (
               <p>Aún no hay productos. Importá el catálogo inicial para comenzar.</p>
@@ -448,15 +450,17 @@ const AdminDashboard = ({ user, signOut }) => {
                     </div>
                     <div className="admin-item-actions">
                       <button className="text-button" type="button" onClick={() => startEditing(producto)}>
+                        <FiEdit2 aria-hidden="true" />
                         Editar
                       </button>
                       <button
                         className="text-button danger-button"
                         type="button"
-                        onClick={() => deleteProduct(producto)}
+                        onClick={() => setProductoAEliminar(producto)}
                         disabled={deletingId === producto.id}
                       >
-                        {deletingId === producto.id ? "Eliminando..." : "Eliminar"}
+                        <FiTrash2 aria-hidden="true" />
+                        Eliminar
                       </button>
                     </div>
                   </li>
@@ -466,6 +470,36 @@ const AdminDashboard = ({ user, signOut }) => {
           </div>
         </Col>
       </Row>
+      <Modal
+        show={Boolean(productoAEliminar)}
+        onHide={() => setProductoAEliminar(null)}
+        centered
+        aria-labelledby="delete-product-title"
+      >
+        <Modal.Header closeButton>
+          <Modal.Title id="delete-product-title">Eliminar producto</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          ¿Querés eliminar <strong>{productoAEliminar?.nombre}</strong>? Esta acción
+          no se puede deshacer.
+        </Modal.Body>
+        <Modal.Footer>
+          <Button
+            variant="secondary"
+            onClick={() => setProductoAEliminar(null)}
+            disabled={Boolean(deletingId)}
+          >
+            Cancelar
+          </Button>
+          <Button
+            variant="danger"
+            onClick={deleteProduct}
+            disabled={!productoAEliminar || Boolean(deletingId)}
+          >
+            {deletingId ? "Eliminando..." : "Eliminar"}
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </Container>
   );
 };

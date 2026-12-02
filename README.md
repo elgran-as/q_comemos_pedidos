@@ -27,3 +27,26 @@ comenzar a administrar la carta.
 La aplicación cubre la exploración de la carta y la preparación del carrito. La
 confirmación del pedido es demostrativa: no envía pedidos al local ni procesa
 pagos.
+
+## Ejecución local
+
+Se requiere Node.js 20.19 o superior y npm. Desde la carpeta del proyecto:
+
+```sh
+npm install
+npm run dev
+```
+
+Abrí la URL local que muestra Vite en la terminal, normalmente
+`http://localhost:5173/`.
+
+## Verificaciones
+
+```sh
+npm run lint
+npm run build
+npm run test:compat
+```
+
+Las pruebas de compatibilidad se ejecutan en Chromium, Firefox y WebKit. Para
+instalar sus navegadores la primera vez, ejecutá `npx playwright install`.
