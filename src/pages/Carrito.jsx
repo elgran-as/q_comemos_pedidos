@@ -1,34 +1,49 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import { useCart } from "../context/useCart";
-import LoadingState from "../components/LoadingState";
+import { useAuth } from "../context/useAuth";
 
 const Carrito = () => {
+  const { user } = useAuth();
+  const location = useLocation();
   const {
     cart,
     removeFromCart,
     updateQuantity,
     clearCart,
     getTotalPrice,
-    persistenceError,
-    cartLoading,
   } = useCart();
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(
+    () => location.state?.checkout === true && Boolean(user),
+  );
+  const [loginRequired, setLoginRequired] = useState(false);
   const [orderNumber, setOrderNumber] = useState("");
   const [deliveryMethod, setDeliveryMethod] = useState("pickup");
   const subtotal = getTotalPrice();
   const envio = deliveryMethod === "delivery" && subtotal < 20000 ? 1800 : 0;
   const total = subtotal + envio;
 
-  if (cartLoading) {
-    return <LoadingState>Recuperando tu carrito...</LoadingState>;
-  }
-
   const handleCheckout = (event) => {
     event.preventDefault();
+    if (!user) {
+      setCheckoutOpen(false);
+      setLoginRequired(true);
+      return;
+    }
+
     setOrderNumber(`QC-${Date.now().toString().slice(-6)}`);
     clearCart();
+  };
+
+  const handleContinue = () => {
+    if (!user) {
+      setLoginRequired(true);
+      return;
+    }
+
+    setLoginRequired(false);
+    setCheckoutOpen(true);
   };
 
   if (orderNumber) {
@@ -51,9 +66,6 @@ const Carrito = () => {
   if (cart.length === 0) {
     return (
       <section className="cart-empty">
-        {persistenceError && (
-          <p className="cart-persistence-error" role="alert">{persistenceError}</p>
-        )}
         <span aria-hidden="true">🛍️</span>
         <h1>Tu pedido está vacío</h1>
         <p>Fijate en la carta y elegí algo rico para compartir.</p>
@@ -64,9 +76,6 @@ const Carrito = () => {
 
   return (
     <section className="cart-section">
-      {persistenceError && (
-        <p className="cart-persistence-error" role="alert">{persistenceError}</p>
-      )}
       <div className="section-header">
         <span className="eyebrow">YA CASI ESTÁ</span>
         <h1>Tu pedido</h1>
@@ -112,7 +121,7 @@ const Carrito = () => {
           )}
           <div className="summary-total"><strong>Total</strong><strong>${total.toLocaleString("es-AR")}</strong></div>
           {!checkoutOpen ? (
-            <button className="btn checkout-button" onClick={() => setCheckoutOpen(true)}>Continuar con el pedido <span aria-hidden="true">→</span></button>
+            <button className="btn checkout-button" onClick={handleContinue}>Continuar con el pedido <span aria-hidden="true">→</span></button>
           ) : (
             <form className="checkout-form" onSubmit={handleCheckout}>
               <h3>¿Cómo querés recibirlo?</h3>
@@ -141,6 +150,15 @@ const Carrito = () => {
               <button className="btn checkout-button" type="submit">Confirmar pedido · ${total.toLocaleString("es-AR")}</button>
               <button className="checkout-cancel" type="button" onClick={() => setCheckoutOpen(false)}>Volver al resumen</button>
             </form>
+          )}
+          {loginRequired && (
+            <p className="account-message" role="status">
+              Para confirmar el pedido,{" "}
+              <Link to="/cuenta" state={{ from: "/carrito", checkout: true }}>
+                iniciá sesión
+              </Link>
+              . Tu carrito se conservará durante el inicio de sesión.
+            </p>
           )}
           <p className="secure-note">Retiro personal o delivery a pedido · pago al recibir</p>
         </aside>

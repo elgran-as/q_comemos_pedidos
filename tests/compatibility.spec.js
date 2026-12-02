@@ -21,3 +21,31 @@ test("the home page fits a narrow mobile viewport", async ({ page }) => {
 
   expect(horizontalOverflow).toBe(false);
 });
+
+test("guests can fill the cart but must sign in to confirm", async ({ page }) => {
+  await page.goto("/productos");
+
+  const addButton = page.getByRole("button", {
+    name: /Agregar .* al pedido/,
+  }).first();
+  await expect(addButton).toBeVisible({ timeout: 20_000 });
+  await addButton.click();
+
+  const cartLink = page.getByRole("link", {
+    name: "Ver carrito, 1 productos",
+  });
+  await expect(cartLink).toBeVisible();
+  await cartLink.click();
+
+  await page.getByRole("button", { name: /Continuar con el pedido/ }).click();
+  const signInLink = page.getByRole("link", { name: "iniciá sesión" });
+  await expect(signInLink).toBeVisible();
+  await signInLink.click();
+
+  await expect(page).toHaveURL(/\/cuenta$/);
+  await expect(page.getByLabel("Email")).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("link", { name: "Ver carrito, 0 productos" }),
+  ).toBeVisible();
+});

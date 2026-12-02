@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import LoadingState from "../components/LoadingState";
 import { getFirebaseServices } from "../firebase";
@@ -150,6 +151,8 @@ const MiCuentaPerfil = ({ user, signOut }) => {
 
 const MiCuenta = () => {
   const { user, loading, signIn, register, signOut } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
@@ -174,6 +177,12 @@ const MiCuenta = () => {
       }
 
       await signIn(email.trim(), password);
+      if (location.state?.from === "/carrito") {
+        navigate("/carrito", {
+          replace: true,
+          state: { checkout: location.state.checkout === true },
+        });
+      }
       setMessage("Ingresaste correctamente.");
       setPassword("");
     } catch (err) {

@@ -12,7 +12,6 @@ const firebaseConfig = {
 export const firebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.projectId && firebaseConfig.appId);
 
 let servicesPromise;
-let cartServicesPromise;
 
 const loadFirebaseModules = () => Promise.all([
   import("firebase/app"),
@@ -43,26 +42,4 @@ export const getFirebaseServices = () => {
   }
 
   return servicesPromise;
-};
-
-export const getCartServices = () => {
-  if (!firebaseConfigured) {
-    return Promise.reject(new Error("Firebase no está configurado."));
-  }
-
-  if (!cartServicesPromise) {
-    cartServicesPromise = loadFirebaseModules().then(
-      ([appSdk, authSdk, firestoreSdk]) => {
-        const app = getApp(appSdk, "q-comemos-cart");
-        return {
-          auth: authSdk.getAuth(app),
-          db: firestoreSdk.getFirestore(app),
-          authSdk,
-          firestoreSdk,
-        };
-      },
-    );
-  }
-
-  return cartServicesPromise;
 };
